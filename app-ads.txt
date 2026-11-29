@@ -1,0 +1,6 @@
+# Snow & Sun
+# Paste the FULL list from Unity Monetization before pointing the stores at this domain.
+# Path: Monetization → Settings → Organization → App-ads.txt → Show full list
+# Keep the ownerdomain line. Replace any sample seller lines below with Unity's list.
+
+ownerdomain=snowandsungames.com

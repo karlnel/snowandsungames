@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shouty Chefs Wi-Fi — Snow &amp; Sun</title>
+  <meta name="description" content="How to join a Shouty Chefs Dinner Rush on the same Wi-Fi or a phone hotspot.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="wrap">
+    <header>
+      <a class="mark" href="../../">
+        <img class="mark-icon" src="../../mark.svg" alt="" width="40" height="32">
+        Snow &amp; Sun
+      </a>
+      <nav>
+        <a href="../../">Games</a>
+        <a href="../../privacy/">Privacy</a>
+        <a href="../" aria-current="page">Support</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <h1>Shouty Chefs: same room, same Wi-Fi</h1>
+      <p class="lede">Shouty Chefs is a local game. The phones talk to each other on one Wi-Fi. One phone hosts the pass. Everyone else joins that pass from the menu. There is no account, no matchmaking, and no internet server. Standing in the same room is how you hear the shout. The Wi-Fi is how the phones stay in the same service.</p>
+      <p>A normal home router works. A router with no internet works. A phone hotspot works. Bluetooth is not used.</p>
+      <p class="note"><a href="../">All Snow &amp; Sun support</a> · Email <a href="mailto:info@snowandsungames.com">info@snowandsungames.com</a></p>
+
+      <h2>How a service starts</h2>
+      <ol>
+        <li>Put every phone on the same Wi-Fi. The name in Wi-Fi settings has to match. A guest network is a different network, even when the name looks similar.</li>
+        <li>One phone taps <strong>Host a Dinner Rush</strong>. That phone owns the service. Leave it on the lobby.</li>
+        <li>The other phones stay on the menu. A pulsing <strong>Tap to join</strong> button appears for that pass. It shows the host’s name.</li>
+        <li>The host taps <strong>Start service</strong> once at least two cooks are in. The table holds up to eight cooks.</li>
+      </ol>
+      <p>An extra phone can tap <strong>Observe</strong> and become the pass. It joins the same Wi-Fi, sits where the room can see it, and watches the service. It does not cook, and it does not show the words.</p>
+      <p><strong>Cook alone</strong> stays on one phone. It does not need another phone or a Wi-Fi.</p>
+
+      <h2>A phone hotspot</h2>
+      <p>A hotspot is a normal way to play. The cabin, the car, the park, and a venue with locked-down Wi-Fi can all use one.</p>
+      <ol>
+        <li>On one phone, turn the hotspot on and let others join.</li>
+        <li>On every other phone, open Wi-Fi settings and connect to that hotspot. Being nearby is not enough. The phone has to be joined to that network.</li>
+        <li>Let the hotspot phone be the one that hosts the pass. Other phones can usually reach the phone that is making the hotspot. Some hotspots block the joined phones from reaching each other, so a pass hosted on one of those phones never shows up.</li>
+        <li>If the button does not appear, read the IPv4 address on the host and use <strong>Join by IP</strong>.</li>
+      </ol>
+      <p>The hotspot does not need mobile data. The game never uses the internet, so “connected, no internet” is a healthy network for this game.</p>
+      <p>Phones often treat a network with no internet as a mistake:</p>
+      <ul>
+        <li>Android can switch itself back to mobile data. Turn off the setting that does that (often called auto-switch, intelligent Wi-Fi, or switch to mobile data). If it switches, that phone has left the game.</li>
+        <li>iPhone can offer another network, or use mobile data for internet traffic. Stay on the hotspot in Wi-Fi settings.</li>
+        <li>If an older phone cannot see the hotspot in the list, turn on the hotspot’s compatibility mode, or its 2.4 GHz option. On iPhone that setting is <strong>Maximize Compatibility</strong>.</li>
+      </ul>
+
+      <h2>When the pass does not appear</h2>
+      <p>The menu listens for a pass as soon as it opens. Give it a few seconds on the menu, not in Settings. The host has to be sitting on the lobby.</p>
+      <p>Then use the address. The host lobby says <strong>Nearby phones tap Join on the menu</strong> and prints one or more IPv4 addresses under it. On the other phone, type that address into <strong>Join by IP</strong>. It looks like <span class="mono">192.168.0.12</span>: four numbers with dots. A web name will not work.</p>
+      <p>If the host prints more than one address, it has more than one network. Use the address from the shared Wi-Fi. Try the next one if the first does nothing. An address that belongs to a VPN is one the other phones cannot reach.</p>
+      <p>Still nothing, in this order:</p>
+      <ol>
+        <li>Confirm every phone shows the same Wi-Fi name, and that none of them have fallen back to mobile data.</li>
+        <li>Turn off any VPN on every phone, including ad blockers and privacy apps that install a VPN. Turn off iCloud Private Relay if the phones still cannot see each other.</li>
+        <li>On iPhone, allow local network access. The first prompt says the game looks for other phones on this Wi-Fi. If it was denied: <strong>Settings → Privacy &amp; Security → Local Network → Shouty Chefs</strong>, and turn it on. Both the host and the phones that join need this.</li>
+        <li>Leave captive portals (the hotel or airport sign-in page) only after the page is finished. Those networks often still hide phones from each other. A hotspot is the reliable next step.</li>
+        <li>Update the phone the game names. A pass from a build that is too old, or a phone that is too old for the pass, will not join. Install the store update and open the menu again.</li>
+      </ol>
+      <p>Two hosts make two passes. Join the button that shows your host’s name.</p>
+
+      <h2>Networks that hide phones from each other</h2>
+      <p>Some Wi-Fi connects every phone to the internet and refuses to let the phones talk to each other. Discovery fails, and <strong>Join by IP</strong> fails too, because the network drops the traffic either way. You will see this on:</p>
+      <ul>
+        <li>Guest Wi-Fi</li>
+        <li>Hotel, café, airport, school, office, and conference Wi-Fi</li>
+        <li>Apartment and mesh systems that put phones on a guest or IoT network</li>
+        <li>A hotspot that isolates the phones joined to it, when the host is not the hotspot phone</li>
+      </ul>
+      <p>That isolation is a setting on the router (client isolation, AP isolation, or wireless isolation). The people who own the router can turn it off. Everyone else should host from a phone hotspot, or from a router they brought.</p>
+      <p>A home router that offers 2.4 GHz and 5 GHz under one network name is one network. An extender that broadcasts a second name is a second network. Everyone joins the same name.</p>
+
+      <h2>Keep the phone awake</h2>
+      <p>After you leave the menu, the game keeps the screen on. Locking the phone, switching apps, or letting the host phone sleep pauses the service. The room is told whose phone went to sleep. Wake it and the service continues.</p>
+      <p>If that phone stays asleep for about a minute and a half, the service returns to the lobby. If the host phone leaves the game during a service, the pass loses power and everyone is dropped.</p>
+
+      <h2>For the person who runs the router</h2>
+      <p>The router does not need an internet connection. It does need to let wireless devices talk to each other.</p>
+      <ul>
+        <li>Allow device-to-device traffic. Turn off client isolation, AP isolation, and wireless isolation.</li>
+        <li>Let UDP broadcasts through between Wi-Fi clients. The pass is announced on UDP port <strong>47777</strong>.</li>
+        <li>Let the phones connect to each other on TCP port <strong>47778</strong>. That is the game itself.</li>
+        <li>Keep the phones on one subnet. A guest SSID or a second VLAN will not see the pass.</li>
+      </ul>
+    </main>
+
+    <footer>
+      <p><a href="../">Support</a> · <a href="../../privacy/">Privacy</a> · <a href="mailto:info@snowandsungames.com">info@snowandsungames.com</a></p>
+    </footer>
+  </div>
+</body>
+</html>
