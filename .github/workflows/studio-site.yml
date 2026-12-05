@@ -1,11 +1,22 @@
 # Publishes this folder as https://snowandsungames.com
 # Repo → Settings → Pages → Source: GitHub Actions
+# Do not switch Pages to “deploy from a branch / repo root”.
 name: Studio site
 
 on:
   push:
     branches: [main]
+    # No path filters. A filter that listed only tools/pistes would skip
+    # marketing HTML; a filter that omitted pistes would skip trail JSON.
+  schedule:
+    # Monthly OpenSkiData refresh. Automated downloads must be at most daily.
+    - cron: "17 6 1 * *"
   workflow_dispatch:
+    inputs:
+      rebuild_pistes:
+        description: Re-download OpenSkiData and rebuild pistes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,8 +35,61 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Month key
+        id: month
+        run: echo "ym=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSkiData dumps
+        id: cache
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.rebuild_pistes != true }}
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/pistes/raw
+          key: openskidata-raw-v1-${{ steps.month.outputs.ym }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install piste builder
+        run: pip install -r tools/pistes/requirements.txt
+
+      - name: Build pistes
+        id: pistes
+        # A failed OpenSkiData download must not skip the marketing site on push.
+        # Scheduled / manual rebuilds still fail so a broken refresh is visible.
+        continue-on-error: ${{ github.event_name == 'push' }}
+        run: |
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_pistes }}" = "true" ]; then
+            python3 tools/pistes/build.py --out pistes --force-download
+          else
+            python3 tools/pistes/build.py --out pistes
+          fi
+
+      - name: Piste JSON present
+        run: |
+          test -s pistes/index.json
+          echo "piste files: $(ls pistes/*.json | wc -l)"
+
+      - name: Save OpenSkiData dumps
+        if: success() && (steps.cache.outcome == 'skipped' || steps.cache.outputs.cache-hit != 'true')
+        uses: actions/cache/save@v4
+        with:
+          path: tools/pistes/raw
+          key: openskidata-raw-v1-${{ steps.month.outputs.ym }}
+
+      - name: Drop raw dumps from the Pages tree
+        if: always()
+        run: |
+          rm -f tools/pistes/raw/*.geojson tools/pistes/raw/*.partial
+          # Keep metadata.json out of the public site too.
+          rm -f tools/pistes/raw/metadata.json
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

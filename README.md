@@ -33,5 +33,6 @@ Email forwarding uses MX records. Do not edit or delete MX, and do not delete th
 - Privacy: `https://snowandsungames.com/privacy/`
 - Support: `https://snowandsungames.com/support/`
 - Ads list: `https://snowandsungames.com/app-ads.txt`
+- Pistes (Shred Miles, not linked from the homepage): `https://snowandsungames.com/pistes/index.json` — see `tools/pistes/README.md`
 
 Paste the full Unity app-ads.txt list into `app-ads.txt` before pointing Play / App Store / Unity at this domain. Keep the `ownerdomain=snowandsungames.com` line.

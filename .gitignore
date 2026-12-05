@@ -1,1 +1,15 @@
 .DS_Store
+
+# OpenSkiData bulk GeoJSON (~800MB). Never commit.
+tools/pistes/raw/*.geojson
+tools/pistes/raw/*.partial
+tools/pistes/raw/metadata.json
+tools/pistes/.venv/
+pistes.staging/
+
+# Full worldwide JSON is generated in Actions. Keep only the sample files on main.
+pistes/*.json
+!pistes/index.json
+!pistes/osm-way-474288286.json
+!pistes/osm-way-918681867.json
+!pistes/osm-way-1023308078.json
