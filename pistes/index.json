@@ -8,6 +8,7 @@
     "region": "British Columbia",
     "liftCount": 36,
     "runCount": 523,
+    "namedLiftCount": 36,
     "updated": "2026-12-05"
   },
   {
@@ -19,6 +20,7 @@
     "region": "Utah",
     "liftCount": 43,
     "runCount": 341,
+    "namedLiftCount": 38,
     "updated": "2026-12-05"
   },
   {
@@ -30,6 +32,7 @@
     "region": "Utah",
     "liftCount": 14,
     "runCount": 191,
+    "namedLiftCount": 14,
     "updated": "2026-12-05"
   }
 ]

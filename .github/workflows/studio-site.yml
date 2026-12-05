@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: tools/pistes/raw
-          key: openskidata-raw-v1-${{ steps.month.outputs.ym }}
+          key: openskidata-raw-v2-${{ steps.month.outputs.ym }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -78,7 +78,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: tools/pistes/raw
-          key: openskidata-raw-v1-${{ steps.month.outputs.ym }}
+          key: openskidata-raw-v2-${{ steps.month.outputs.ym }}
 
       - name: Drop raw dumps from the Pages tree
         if: always()

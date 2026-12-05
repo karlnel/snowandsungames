@@ -26,6 +26,7 @@ Example: https://snowandsungames.com/pistes/osm-way-474288286.json (Whistler Bla
   "region": "British Columbia",
   "liftCount": 36,
   "runCount": 523,
+  "namedLiftCount": 36,
   "updated": "2026-12-05"
 }
 ```
@@ -42,6 +43,13 @@ Example: https://snowandsungames.com/pistes/osm-way-474288286.json (Whistler Bla
       "difficulty": "novice",
       "line": [[-111.65527, 40.5833], [-111.65597, 40.58126]]
     }
+  ],
+  "lifts": [
+    {
+      "name": "Gadzoom",
+      "type": "chair_lift",
+      "line": [[-111.655, 40.583], [-111.66, 40.57]]
+    }
   ]
 }
 ```
@@ -50,6 +58,9 @@ Example: https://snowandsungames.com/pistes/osm-way-474288286.json (Whistler Bla
 - `line` is a 2D polyline `[lon, lat]` (WGS84), simplified. Geometry is a line for map overlay and GPS matching, never a single pin.
 - `difficulty` is the OpenSkiData value (`novice`, `easy`, `intermediate`, `advanced`, `expert`, `freeride`, `extreme`) or `null`.
 - Only **named downhill** runs with LineString geometry are kept. Unnamed segments, nordic, and polygon-only area pistes are dropped. Elevation profiles / 3D coordinates are stripped.
+- `lifts[]` is always present (empty array if none matched). Each row is a named lift LineString. `name` is OpenSkiData `properties.name`, or `properties.ref` if the name is empty; unnamed lifts are dropped. `type` is the OpenSkiData `liftType` string (`chair_lift`, `gondola`, `cable_car`, `mixed_lift`, `drag_lift`, `t-bar`, `j-bar`, `platter`, `rope_tow`, `magic_carpet`, `funicular`, `railway`) and is omitted only if missing. Occupancy, capacity, stations, and websites are not included.
+- `liftCount` on the index is the ski-area statistic from OpenSkiData. `namedLiftCount` is `len(lifts[])` after filters. `runCount` is `len(runs[])`.
+- A ski area with named runs but zero named lifts is still published (`lifts: []`). Areas with zero named downhill runs are still skipped.
 
 ## Join key (Shred Miles)
 
@@ -67,7 +78,7 @@ App-side fetch, join, cache, and GPS matching: **[APP.md](APP.md)** (hand that f
 
 ## Rebuild locally
 
-Python 3.9+ and about 1.2 GB disk (raw dumps are gitignored).
+Python 3.9+ and about 1.4 GB disk (raw dumps are gitignored).
 
 ```bash
 pip install -r tools/pistes/requirements.txt
@@ -79,6 +90,7 @@ That writes every named downhill resort into `pistes/`. First run downloads:
 - https://tiles.openskimap.org/metadata.json
 - https://tiles.openskimap.org/geojson/ski_areas.geojson (~21 MB uncompressed)
 - https://tiles.openskimap.org/geojson/runs.geojson (~850 MB uncompressed)
+- https://tiles.openskimap.org/geojson/lifts.geojson (~120 MB uncompressed)
 
 Automated download is at most once per day (the script reuses `tools/pistes/raw/` for 20 hours). Monthly is enough. Do not use `tiles.openskimap.org` vector tiles.
 
@@ -90,7 +102,7 @@ python3 tools/pistes/build.py --only "Whistler Blackcomb,Park City Mountain Reso
 
 `--force-download` refreshes the dumps even if raw files are complete.
 
-Never commit `tools/pistes/raw/` (~800 MB). Full `pistes/*.json` is generated in GitHub Actions and uploaded with the Pages artifact. `main` only tracks three sample resorts (Whistler Blackcomb, Park City Mountain Resort, Snowbird) plus their `index.json`. Other generated JSON is gitignored.
+Never commit `tools/pistes/raw/` (~1 GB). Full `pistes/*.json` is generated in GitHub Actions and uploaded with the Pages artifact. `main` only tracks three sample resorts (Whistler Blackcomb, Park City Mountain Resort, Snowbird) plus their `index.json`. Other generated JSON is gitignored.
 
 ## GitHub Actions
 

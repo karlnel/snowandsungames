@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build named downhill piste JSON from OpenSkiData bulk GeoJSON.
+"""Build named downhill piste + lift JSON from OpenSkiData bulk GeoJSON.
 
 Downloads (at most once per day) live at tools/pistes/raw/ and are gitignored.
 Writes compact JSON to the site folder (pistes/ by default):
@@ -37,6 +37,7 @@ METADATA_URL = "https://tiles.openskimap.org/metadata.json"
 GEOJSON_URL = {
     "ski_areas": "https://tiles.openskimap.org/geojson/ski_areas.geojson",
     "runs": "https://tiles.openskimap.org/geojson/runs.geojson",
+    "lifts": "https://tiles.openskimap.org/geojson/lifts.geojson",
 }
 
 # Bulk GeoJSON on tiles.openskimap.org — not vector tiles.
@@ -374,6 +375,27 @@ def shrink_runs(runs: list[dict[str, Any]], epsilon: float) -> list[dict[str, An
     return shrunk
 
 
+def shrink_lifts(lifts: list[dict[str, Any]], epsilon: float) -> list[dict[str, Any]]:
+    shrunk: list[dict[str, Any]] = []
+    for lift in lifts:
+        line = round_line(rdp(lift["line"], epsilon))
+        if len(line) < 2:
+            continue
+        obj: dict[str, Any] = {"name": lift["name"]}
+        if "type" in lift:
+            obj["type"] = lift["type"]
+        obj["line"] = line
+        shrunk.append(obj)
+    return shrunk
+
+
+def lift_label(props: dict[str, Any]) -> str:
+    name = (props.get("name") or "").strip()
+    if name:
+        return name
+    return (props.get("ref") or "").strip()
+
+
 def build(out_dir: Path, *, force_download: bool, only: list[str]) -> None:
     meta = ensure_raw(force=force_download)
     updated = utc_date()
@@ -383,6 +405,7 @@ def build(out_dir: Path, *, force_download: bool, only: list[str]) -> None:
 
     ski_path = RAW_DIR / "ski_areas.geojson"
     runs_path = RAW_DIR / "runs.geojson"
+    lifts_path = RAW_DIR / "lifts.geojson"
 
     hash_to_id: dict[str, str] = {}
     used_ids: set[str] = set()
@@ -434,6 +457,7 @@ def build(out_dir: Path, *, force_download: bool, only: list[str]) -> None:
             "runCount": 0,
             "updated": updated,
             "runs": [],
+            "lifts": [],
         }
         kept += 1
     log(f"  kept {kept} named downhill ski areas, skipped {skipped}")
@@ -468,6 +492,38 @@ def build(out_dir: Path, *, force_download: bool, only: list[str]) -> None:
             run_kept += 1
     log(f"  scanned {run_seen} runs, kept {run_kept} named downhill lines")
 
+    log("Reading lifts…")
+    lift_kept = 0
+    lift_seen = 0
+    for feature in iter_features(lifts_path):
+        lift_seen += 1
+        if lift_seen % 50_000 == 0:
+            log(f"  scanned {lift_seen} lifts, kept {lift_kept} named lift lines")
+        props = feature.get("properties") or {}
+        name = lift_label(props)
+        if not name:
+            continue
+        if props.get("status") in SKIP_STATUSES:
+            continue
+        area_ids = [hash_to_id[h] for h in run_ski_area_hashes(props) if h in hash_to_id]
+        if not area_ids:
+            continue
+        lines = geometry_lines(feature.get("geometry"), SIMPLIFY_DEG)
+        if not lines:
+            continue
+        lift_type = props.get("liftType")
+        if lift_type is not None:
+            lift_type = str(lift_type).strip() or None
+        for line in lines:
+            lift_obj: dict[str, Any] = {"name": name}
+            if lift_type:
+                lift_obj["type"] = lift_type
+            lift_obj["line"] = line
+            for area_id in area_ids:
+                areas[area_id]["lifts"].append(lift_obj)
+            lift_kept += 1
+    log(f"  scanned {lift_seen} lifts, kept {lift_kept} named lift lines")
+
     staging = out_dir.with_name(out_dir.name + ".staging")
     if staging.exists():
         for old in staging.glob("*"):
@@ -489,13 +545,14 @@ def build(out_dir: Path, *, force_download: bool, only: list[str]) -> None:
             slats = [run["line"][0][1] for run in runs]
             area["lat"] = round(sum(slats) / len(slats), 5)
             area["lon"] = round(sum(slons) / len(slons), 5)
-        payload = {"id": area["id"], "name": area["name"], "runs": runs}
+        payload = {"id": area["id"], "name": area["name"], "runs": runs, "lifts": area["lifts"]}
         dest = staging / f"{area['id']}.json"
         size = dump_json(dest, payload)
         epsilon = SIMPLIFY_DEG
         while size > MAX_FILE_BYTES and epsilon < 0.005:
             epsilon *= 2
             payload["runs"] = shrink_runs(payload["runs"], epsilon)
+            payload["lifts"] = shrink_lifts(payload["lifts"], epsilon)
             size = dump_json(dest, payload)
             oversize += 1
         if size > MAX_FILE_BYTES:
@@ -509,6 +566,7 @@ def build(out_dir: Path, *, force_download: bool, only: list[str]) -> None:
             "region": area["region"],
             "liftCount": area["liftCount"],
             "runCount": len(payload["runs"]),
+            "namedLiftCount": len(payload["lifts"]),
             "updated": updated,
         }
         index.append(record)

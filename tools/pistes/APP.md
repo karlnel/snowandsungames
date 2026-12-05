@@ -49,6 +49,7 @@ No API key. Native HTTP has no CORS. Send a short User-Agent, e.g. `ShredMiles/�
   "region": "Utah",
   "liftCount": 14,
   "runCount": 191,
+  "namedLiftCount": 14,
   "updated": "2026-12-05"
 }
 ```
@@ -65,6 +66,13 @@ No API key. Native HTTP has no CORS. Send a short User-Agent, e.g. `ShredMiles/�
       "difficulty": "novice",
       "line": [[-111.65527, 40.5833], [-111.65597, 40.58126]]
     }
+  ],
+  "lifts": [
+    {
+      "name": "Gadzoom",
+      "type": "chair_lift",
+      "line": [[-111.655, 40.583], [-111.66, 40.57]]
+    }
   ]
 }
 ```
@@ -72,6 +80,8 @@ No API key. Native HTTP has no CORS. Send a short User-Agent, e.g. `ShredMiles/�
 - `line` is `[lon, lat]` (GeoJSON order), 2D, simplified. Never a pin.
 - `difficulty` is `novice` | `easy` | `intermediate` | `advanced` | `expert` | `freeride` | `extreme` | `null`.
 - One signed trail is often **several** `runs[]` rows with the same `name` (branches / tag changes). Merge by name when showing a label; keep separate lines for overlay and GPS distance.
+- `lifts[]` is always present on new files. Treat a **missing** `lifts` key on an old cached `{id}.json` as `[]` — that is not a failed day. Do not require `namedLiftCount`.
+- Lift `name` is the OSM name, or the OSM `ref` when the name is empty. `type` is the OpenSkiData `liftType` (`chair_lift`, `gondola`, …) and may be absent.
 - Ids look like `osm-way-…`, `osm-relation-…`, `wd-Q…`, `skimap-…`. Persist **that** id if you cache. Never persist OpenSkiData hashes (40-char hex).
 
 ## When to fetch
@@ -89,7 +99,7 @@ Skip if: no points, no pin match, or airplane mode with empty cache.
 
 Refresh policy: download `index.json` at most once per calendar day when online. Reuse cached `{id}.json` unless `updated` on that index row changed. On any HTTP/parse error, keep the last good cache and show unnamed runs.
 
-Do not download OpenSkiData bulk GeoJSON from the phone. Only these two JSON URLs.
+Do not download OpenSkiData bulk GeoJSON from the phone. Only these two JSON URLs. Lift geometry lives in `{id}.json` next to `runs[]`; the phone never fetches `lifts.geojson`.
 
 ## Join: pin → `id`
 
@@ -103,19 +113,21 @@ Against every `index.json` row:
 
 Same-name collisions (many “Black Mountain”s): step 1’s distance cap is the disambiguator. Prefer the GPS centroid of the day over the catalog pin if they disagree by more than ~2 km (drive-in vs mountain).
 
-Do not require `country` / `liftCount` to match; they are hints only. Catalog `l` vs index `liftCount` should usually agree (Snowbird is 14 both sides).
+Do not require `country` / `liftCount` / `namedLiftCount` to match; they are hints only. Catalog `l` vs index `liftCount` should usually agree (Snowbird is 14 both sides).
 
-## GPS match: descent → trail name
+## GPS match: descent → trail name; lift → lift name
 
-For each `TrackSegment` with `type == SegmentType.run`:
+Same corridor test for `TrackSegment` `type == SegmentType.run` against `runs[]` and `type == SegmentType.lift` against `lifts[]`. Do not mix the two lists.
 
 1. Downsample `segment.points` to ≤ ~40 points (evenly).
-2. For each named `line` in the resort file, compute the fraction of sample points whose distance to the **polyline** (point-to-segment, meters) is ≤ **40 m**. Also require the sample’s overall bearing to be within ~90° of the line direction (runs are one-way downhill; OSM lines may be drawn uphill — test both directions).
+2. For each named `line` in the matching list, compute the fraction of sample points whose distance to the **polyline** (point-to-segment, meters) is ≤ **40 m**. Also require the sample’s overall bearing to be within ~90° of the line direction — **test both directions**. Runs are one-way downhill; chairs are one-way uphill; OSM may be drawn either way.
 3. Pick the line with the highest in-corridor fraction. Accept if that fraction ≥ **0.45** and median distance ≤ **60 m**.
-4. Label the segment with that line’s `name` (and optional `difficulty`). If several accepted lines share a name, use that name once.
+4. Label the segment with that line’s `name` (and optional `difficulty` for runs). If several accepted lines share a name, use that name once.
 5. Else leave the segment unnamed. Never guess from “nearest trail, 400 m away”.
 
 Helpers already in `lib/detector/geo.dart`: `haversineMeters`, `bearingDegrees`. Add a small `distancePointToPolylineM` (project onto each segment, clamp t to [0,1], haversine to the projection). Keep it in `lib/` as pure Dart; unit-test with Snowbird `Chickadee` / `West 2nd Short` coordinates from the sample file.
+
+TrailLabel / session JSON can reuse the same label records (`startIndex` / `endIndex` / `name` / `line`). Segment `type` is already on the `TrackSegment`; do not duplicate it in the label unless you already do.
 
 A typical resort file is tens of KB; Whistler is ~106 KB. Fine to parse in one shot. Mega resorts stay under ~2 MB.
 
@@ -128,11 +140,11 @@ shred_miles/pistes/index.json
 shred_miles/pistes/{id}.json
 ```
 
-Memory: keep the current day’s resort file; do not load the whole worldwide index’s geometries (index has no geometries). Evict other `{id}.json` if you want; they are cheap to refetch.
+Memory: keep the current day’s resort file; do not load the whole worldwide index’s geometries (index has no geometries). Evict other `{id}.json` if you want; they are cheap to refetch. Cached files from before lifts shipped omit `lifts[]`; parse that as empty lifts and still show named runs.
 
 ## UI (keep small)
 
-- `SegmentList`: if a run has a matched name, show it instead of the generic “Run” title. Difficulty can be a muted subtitle. Lifts/hikes unchanged.
+- `SegmentList`: if a run has a matched name, show it instead of the generic “Run” title. Difficulty can be a muted subtitle. If a lift has a matched name, show `lifts[].name` instead of “Lift”. Hikes unchanged.
 - `SegmentMap` (optional, same pass if cheap): draw the matched `line`s as a thin overlay under the GPS track. Do not draw every trail at the resort unless the user asks later.
 - Do not add a marketing link to snowandsungames.com on the home screen.
 - Do not block Start/Stop on network.
@@ -144,6 +156,7 @@ class PisteIndexRow {
   final String id, name, country, region, updated;
   final double lat, lon;
   final int liftCount, runCount;
+  final int? namedLiftCount; // optional; ignore if missing
 }
 
 class NamedPiste {
@@ -152,9 +165,16 @@ class NamedPiste {
   final List<List<double>> line; // [lon, lat]
 }
 
+class NamedLift {
+  final String name;
+  final String? type; // chair_lift, gondola, …
+  final List<List<double>> line; // [lon, lat]
+}
+
 class ResortPistes {
   final String id, name;
   final List<NamedPiste> runs;
+  final List<NamedLift> lifts; // missing JSON key => const []
 }
 ```
 
@@ -167,6 +187,7 @@ HTTP: `package:http` is fine (add it). No database, no Isolates unless parse of 
 - Match: a few points along `West 2nd Short` → that name; points in a parking lot → unnamed.
 - Fetch failure: fake 500 → cached file still used.
 - Fixture: copy `pistes/osm-way-1023308078.json` + a 3-row `index.json` into `test/fixtures/`; do not hit the network in unit tests.
+- Old `{id}.json` without `lifts[]` parses as empty lifts, not a failed day.
 
 ## Out of scope for the first app pass
 
