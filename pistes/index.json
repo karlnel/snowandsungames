@@ -1,0 +1,35 @@
+[
+  {
+    "id": "osm-way-474288286",
+    "name": "Whistler Blackcomb",
+    "lat": 50.08887,
+    "lon": -122.94229,
+    "country": "CA",
+    "region": "British Columbia",
+    "liftCount": 36,
+    "runCount": 523,
+    "updated": "2026-12-05"
+  },
+  {
+    "id": "osm-way-918681867",
+    "name": "Park City Mountain Resort",
+    "lat": 40.65673,
+    "lon": -111.53773,
+    "country": "US",
+    "region": "Utah",
+    "liftCount": 43,
+    "runCount": 341,
+    "updated": "2026-12-05"
+  },
+  {
+    "id": "osm-way-1023308078",
+    "name": "Snowbird",
+    "lat": 40.57177,
+    "lon": -111.6412,
+    "country": "US",
+    "region": "Utah",
+    "liftCount": 14,
+    "runCount": 191,
+    "updated": "2026-12-05"
+  }
+]
